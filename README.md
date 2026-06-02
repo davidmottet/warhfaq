@@ -56,17 +56,64 @@ L'app démarre sur `http://localhost:3000` (ou le prochain port libre).
 
 Sur le même réseau Wi-Fi, accessible depuis un téléphone via l'IP locale affichée au démarrage (`http://192.168.x.x:3000`).
 
-## Déploiement sur Vercel
+## Déploiement
+
+L'app est exportée en statique (`output: 'export'`) — 29 pages HTML pré-générées, servies par nginx. Aucun runtime Node.js nécessaire en production.
+
+### VPS avec Docker + Traefik
+
+Le `docker-compose.yml` inclus suppose un réseau Docker externe `traefik-net` avec Traefik en frontal (entrypoint `websecure`, certresolver `myresolver`).
+
+**Première mise en production :**
 
 ```bash
-# Installer Vercel CLI
-npm i -g vercel
+# 1. Créer le dossier sur le serveur
+ssh user@votre-serveur "mkdir -p /srv/warhfaq"
 
-# Déployer (depuis la racine du projet)
-vercel
+# 2. Uploader le compose
+scp docker-compose.yml user@votre-serveur:/srv/warhfaq/
+
+# 3. Adapter le domaine dans docker-compose.yml
+#    Remplacer warhfaq.davidmottet.com par votre domaine
+
+# 4. Créer l'archive source et l'envoyer
+tar --exclude='.git' --exclude='node_modules' --exclude='.next' \
+    --exclude='out' --exclude='*.pdf' --exclude='rules_raw.json' \
+    -czf /tmp/warhfaq-src.tar.gz .
+scp /tmp/warhfaq-src.tar.gz user@votre-serveur:/srv/warhfaq/
+
+# 5. Builder l'image et démarrer sur le serveur
+ssh user@votre-serveur "
+  mkdir -p /srv/warhfaq/src
+  tar -xzf /srv/warhfaq/warhfaq-src.tar.gz -C /srv/warhfaq/src/
+  docker build -t warhfaq:latest /srv/warhfaq/src/
+  docker compose -f /srv/warhfaq/docker-compose.yml up -d
+  rm /srv/warhfaq/warhfaq-src.tar.gz
+"
 ```
 
-L'app est entièrement statique (sauf la route `/rules/[sectionId]` qui est SSR à la demande) et se déploie gratuitement sur le tier Vercel Hobby.
+**Mise à jour après modification du code :**
+
+```bash
+tar --exclude='.git' --exclude='node_modules' --exclude='.next' \
+    --exclude='out' --exclude='*.pdf' --exclude='rules_raw.json' \
+    -czf /tmp/warhfaq-src.tar.gz .
+scp /tmp/warhfaq-src.tar.gz user@votre-serveur:/srv/warhfaq/
+
+ssh user@votre-serveur "
+  tar -xzf /srv/warhfaq/warhfaq-src.tar.gz -C /srv/warhfaq/src/
+  docker build -t warhfaq:latest /srv/warhfaq/src/
+  docker compose -f /srv/warhfaq/docker-compose.yml up -d --force-recreate
+  rm /srv/warhfaq/warhfaq-src.tar.gz
+"
+```
+
+### Vercel (alternative gratuite)
+
+```bash
+npm i -g vercel
+vercel
+```
 
 ## Ajouter des règles / documents
 
