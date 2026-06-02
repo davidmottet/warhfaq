@@ -1,65 +1,149 @@
-import Image from "next/image";
+"use client"
 
-export default function Home() {
+import Link from "next/link"
+import { useState } from "react"
+import { searchRules, WOUND_TABLE } from "@/lib/rules-data"
+
+export default function HomePage() {
+  const [query, setQuery] = useState("")
+  const results = query.length > 1 ? searchRules(query) : []
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <div className="max-w-2xl mx-auto px-4 py-6">
+      {/* Header */}
+      <div className="text-center mb-8">
+        <div className="text-5xl mb-3">☠️</div>
+        <h1 className="text-3xl font-bold text-[#c9a227] tracking-widest uppercase mb-1">WarhFAQ</h1>
+        <p className="text-[#8888aa] text-sm">Warhammer 40,000 — Core Rules Companion</p>
+        <p className="text-[#555570] text-xs mt-1 italic">"In the grim darkness of the far future, there is only war."</p>
+      </div>
+
+      {/* Search */}
+      <div className="relative mb-8">
+        <div className="absolute left-3 top-1/2 -translate-y-1/2 text-[#555570] text-lg">🔍</div>
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Rechercher une règle... (charge, sauvegarde, avance...)"
+          className="w-full pl-10 pr-4 py-3 bg-[#161620] border border-[#2a2a3a] rounded-lg text-[#e8e8f0] placeholder-[#555570] focus:outline-none focus:border-[#c9a227] transition-colors text-sm"
+          autoComplete="off"
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+        {query && (
+          <button
+            onClick={() => setQuery("")}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#555570] hover:text-[#e8e8f0]"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            ✕
+          </button>
+        )}
+      </div>
+
+      {/* Search Results */}
+      {query.length > 1 && (
+        <div className="mb-8">
+          {results.length === 0 ? (
+            <p className="text-[#555570] text-center py-4 italic">Aucun résultat pour &ldquo;{query}&rdquo;</p>
+          ) : (
+            <div className="space-y-2">
+              <p className="text-[#555570] text-xs mb-3">{results.length} résultat(s) pour &ldquo;{query}&rdquo;</p>
+              {results.slice(0, 8).map((rule) => (
+                <Link
+                  key={rule.id}
+                  href={`/rules/${rule.section}#${rule.id}`}
+                  className="block p-3 bg-[#161620] border border-[#2a2a3a] rounded-lg hover:border-[#c9a227]/50 hover:bg-[#1e1e2c] transition-all"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[#c9a227] text-xs font-mono">{rule.ref}</span>
+                        <span className="text-[#e8e8f0] font-semibold text-sm">{rule.title}</span>
+                      </div>
+                      <p className="text-[#555570] text-xs mt-0.5">{rule.titleFr}</p>
+                      <p className="text-[#8888aa] text-xs mt-1 line-clamp-2">{rule.contentFr}</p>
+                    </div>
+                    <span className="text-[#555570] text-xs shrink-0">→</span>
+                  </div>
+                </Link>
+              ))}
+              {results.length > 8 && (
+                <p className="text-[#555570] text-xs text-center">
+                  +{results.length - 8} autres résultats — affinez votre recherche
+                </p>
+              )}
+            </div>
+          )}
         </div>
-      </main>
+      )}
+
+      {!query && (
+        <>
+          {/* Quick Access */}
+          <div className="grid grid-cols-2 gap-3 mb-8">
+            <Link href="/game" className="block p-4 bg-[#161620] border border-[#2a2a3a] rounded-lg hover:border-[#c9a227]/60 hover:bg-[#1e1e2c] transition-all text-center">
+              <div className="text-3xl mb-2">🎮</div>
+              <div className="text-[#e8e8f0] font-semibold text-sm">Guide de Partie</div>
+              <div className="text-[#555570] text-xs mt-1">5 phases étape par étape</div>
+            </Link>
+            <Link href="/rules" className="block p-4 bg-[#161620] border border-[#2a2a3a] rounded-lg hover:border-[#c9a227]/60 hover:bg-[#1e1e2c] transition-all text-center">
+              <div className="text-3xl mb-2">📖</div>
+              <div className="text-[#e8e8f0] font-semibold text-sm">Toutes les Règles</div>
+              <div className="text-[#555570] text-xs mt-1">Par section</div>
+            </Link>
+            <Link href="/reference" className="block p-4 bg-[#161620] border border-[#2a2a3a] rounded-lg hover:border-[#c9a227]/60 hover:bg-[#1e1e2c] transition-all text-center">
+              <div className="text-3xl mb-2">📋</div>
+              <div className="text-[#e8e8f0] font-semibold text-sm">Référence Rapide</div>
+              <div className="text-[#555570] text-xs mt-1">Tableaux & séquences</div>
+            </Link>
+            <Link href="/stratagems" className="block p-4 bg-[#161620] border border-[#2a2a3a] rounded-lg hover:border-[#c9a227]/60 hover:bg-[#1e1e2c] transition-all text-center">
+              <div className="text-3xl mb-2">📜</div>
+              <div className="text-[#e8e8f0] font-semibold text-sm">Stratagèmes</div>
+              <div className="text-[#555570] text-xs mt-1">Stratagèmes de base</div>
+            </Link>
+          </div>
+
+          {/* Wound table quick ref */}
+          <div className="mb-6">
+            <h2 className="text-[#c9a227] text-xs uppercase tracking-widest font-bold mb-3">⚔️ Tableau des Blessures (Force vs Résistance)</h2>
+            <div className="bg-[#161620] border border-[#2a2a3a] rounded-lg overflow-hidden">
+              {WOUND_TABLE.map((row, i) => (
+                <div key={i} className={`flex items-center justify-between px-3 py-2 ${i < WOUND_TABLE.length - 1 ? "border-b border-[#2a2a3a]" : ""}`}>
+                  <span className="text-[#8888aa] text-xs">
+                    {row.condition
+                      .replace("TWICE (or more than twice)", "× 2+")
+                      .replace("GREATER than", ">")
+                      .replace("EQUAL to", "=")
+                      .replace("LESS than", "<")
+                      .replace("HALF (or less than half)", "½ ou moins de")}
+                  </span>
+                  <span className="text-[#c9a227] font-bold text-sm font-mono">{row.result}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Attack sequence summary */}
+          <div>
+            <h2 className="text-[#c9a227] text-xs uppercase tracking-widest font-bold mb-3">🎲 Séquence d&apos;Attaque</h2>
+            <div className="bg-[#161620] border border-[#2a2a3a] rounded-lg p-3">
+              {[
+                { n: "1", title: "Toucher", desc: "D6 ≥ CT/CC · 6 = coup critique · 1 = raté" },
+                { n: "2", title: "Blesser", desc: "D6 selon tableau Force/Résistance · 6 = blessure critique" },
+                { n: "3", title: "Sauvegarder", desc: "D6 ± PA ≥ Sv (ou ≥ InSv = sauvé) · 1 = toujours raté" },
+                { n: "4", title: "Dégâts", desc: "Figurine perd B = D de l'arme · 0 blessure = détruite" },
+              ].map((step) => (
+                <div key={step.n} className="flex items-start gap-3 py-1.5">
+                  <span className="w-6 h-6 rounded-full bg-[#c9a227]/20 border border-[#c9a227]/40 text-[#c9a227] text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">{step.n}</span>
+                  <div>
+                    <span className="text-[#e8e8f0] text-sm font-semibold">{step.title}</span>
+                    <span className="text-[#555570] text-xs"> — {step.desc}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
     </div>
-  );
+  )
 }
