@@ -1,0 +1,7 @@
+node_modules
+.next
+out
+.git
+*.pdf
+rules_raw.json
+README.md
