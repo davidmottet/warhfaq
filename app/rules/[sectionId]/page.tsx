@@ -5,6 +5,7 @@ export function generateStaticParams() {
   return RULES_SECTIONS.map((s) => ({ sectionId: s.id }))
 }
 
-export default function SectionPage({ params }: { params: { sectionId: string } }) {
-  return <SectionPageClient sectionId={params.sectionId} />
+export default async function SectionPage({ params }: { params: Promise<{ sectionId: string }> }) {
+  const { sectionId } = await params
+  return <SectionPageClient sectionId={sectionId} />
 }
