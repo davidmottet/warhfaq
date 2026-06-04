@@ -102,6 +102,11 @@ export default function HomePage() {
               <div className="text-[#e8e8f0] font-semibold text-sm">{showFr ? "Stratagèmes" : "Stratagems"}</div>
               <div className="text-[#555570] text-xs mt-1">{showFr ? "Stratagèmes de base" : "Core stratagems"}</div>
             </Link>
+            <Link href="/lexique" className="block p-4 bg-[#161620] border border-[#2a2a3a] rounded-lg hover:border-[#c9a227]/60 hover:bg-[#1e1e2c] transition-all text-center col-span-2">
+              <div className="text-3xl mb-2">📚</div>
+              <div className="text-[#e8e8f0] font-semibold text-sm">{showFr ? "Lexique 40K" : "40K Glossary"}</div>
+              <div className="text-[#555570] text-xs mt-1">{showFr ? "Stats, jargon, mots-clés — 70 termes expliqués" : "Stats, jargon, keywords — 70 terms explained"}</div>
+            </Link>
           </div>
 
           {/* Wound table quick ref */}

@@ -10,6 +10,7 @@ const links = [
   { href: "/rules", label: "Règles", labelEn: "Rules", labelMobile: "Règles", labelMobileEn: "Rules", icon: "📖" },
   { href: "/reference", label: "Référence", labelEn: "Reference", labelMobile: "Réf.", labelMobileEn: "Ref.", icon: "📋" },
   { href: "/stratagems", label: "Stratagèmes", labelEn: "Stratagems", labelMobile: "Strats", labelMobileEn: "Strats", icon: "📜" },
+  { href: "/lexique", label: "Lexique", labelEn: "Glossary", labelMobile: "Lex.", labelMobileEn: "Lex.", icon: "📚" },
 ]
 
 export default function NavBar() {
