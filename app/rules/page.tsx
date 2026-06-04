@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { useState } from "react"
 import { RULES_SECTIONS, searchRules } from "@/lib/rules-data"
+import { useLanguage } from "@/contexts/LanguageContext"
 
 const CATEGORY_ORDER = ["Basic Rules", "The Battle Round", "Battlefields & Tactics", "Advanced Rules", "Reference"]
 
@@ -30,6 +31,7 @@ const SECTION_COLORS: Record<string, string> = {
 export default function RulesPage() {
   const [query, setQuery] = useState("")
   const [activeCategory, setActiveCategory] = useState<string | null>(null)
+  const { showFr } = useLanguage()
   const searchResults = query.length > 1 ? searchRules(query) : []
 
   const categories = CATEGORY_ORDER.filter(cat =>
@@ -43,8 +45,8 @@ export default function RulesPage() {
   return (
     <div className="max-w-2xl mx-auto px-4 py-6">
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-xl font-bold text-[#c9a227]">📖 Toutes les Règles</h1>
-        <span className="text-[#555570] text-xs">{RULES_SECTIONS.reduce((a, s) => a + s.rules.length, 0)} règles</span>
+        <h1 className="text-xl font-bold text-[#c9a227]">📖 {showFr ? "Toutes les Règles" : "All Rules"}</h1>
+        <span className="text-[#555570] text-xs">{RULES_SECTIONS.reduce((a, s) => a + s.rules.length, 0)} {showFr ? "règles" : "rules"}</span>
       </div>
 
       {/* Search */}
@@ -54,7 +56,7 @@ export default function RulesPage() {
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Rechercher..."
+          placeholder={showFr ? "Rechercher..." : "Search..."}
           className="w-full pl-9 pr-4 py-2.5 bg-[#161620] border border-[#2a2a3a] rounded-lg text-[#e8e8f0] placeholder-[#555570] focus:outline-none focus:border-[#c9a227] transition-colors text-sm"
         />
         {query && (
@@ -66,17 +68,17 @@ export default function RulesPage() {
       {query.length > 1 ? (
         <div>
           {searchResults.length === 0 ? (
-            <p className="text-[#555570] text-center py-8 italic">Aucun résultat pour &ldquo;{query}&rdquo;</p>
+            <p className="text-[#555570] text-center py-8 italic">{showFr ? "Aucun résultat pour" : "No results for"} &ldquo;{query}&rdquo;</p>
           ) : (
             <div className="space-y-2">
-              <p className="text-[#555570] text-xs mb-2">{searchResults.length} résultat(s)</p>
+              <p className="text-[#555570] text-xs mb-2">{searchResults.length} {showFr ? "résultat(s)" : "result(s)"}</p>
               {searchResults.map((rule) => (
                 <Link key={rule.id} href={`/rules/${rule.section}#${rule.id}`} className="block p-3 bg-[#161620] border border-[#2a2a3a] rounded-lg hover:border-[#c9a227]/50 transition-all">
                   <div className="flex items-center gap-2 mb-1">
                     <span className="text-[#c9a227] text-xs font-mono">{rule.ref}</span>
-                    <span className="text-[#e8e8f0] font-semibold text-sm">{rule.title}</span>
+                    <span className="text-[#e8e8f0] font-semibold text-sm">{showFr ? rule.titleFr : rule.title}</span>
                   </div>
-                  <p className="text-[#8888aa] text-xs line-clamp-2">{rule.contentFr}</p>
+                  <p className="text-[#8888aa] text-xs line-clamp-2">{showFr ? rule.contentFr : rule.content}</p>
                 </Link>
               ))}
             </div>
@@ -92,7 +94,7 @@ export default function RulesPage() {
                 !activeCategory ? "border-[#c9a227] bg-[#c9a227]/20 text-[#c9a227]" : "border-[#2a2a3a] text-[#555570] hover:text-[#8888aa]"
               }`}
             >
-              Tout
+              {showFr ? "Tout" : "All"}
             </button>
             {categories.map(cat => (
               <button
@@ -102,7 +104,9 @@ export default function RulesPage() {
                   activeCategory === cat ? "border-[#c9a227] bg-[#c9a227]/20 text-[#c9a227]" : "border-[#2a2a3a] text-[#555570] hover:text-[#8888aa]"
                 }`}
               >
-                {cat.replace("Basic Rules", "Base").replace("The Battle Round", "Tour de Bataille").replace("Battlefields & Tactics", "Terrain & Tactiques").replace("Advanced Rules", "Avancées").replace("Reference", "Référence")}
+                {showFr
+                  ? cat.replace("Basic Rules", "Base").replace("The Battle Round", "Tour de Bataille").replace("Battlefields & Tactics", "Terrain & Tactiques").replace("Advanced Rules", "Avancées").replace("Reference", "Référence")
+                  : cat}
               </button>
             ))}
           </div>
@@ -124,13 +128,13 @@ export default function RulesPage() {
                       <div>
                         <div className="flex items-center gap-2">
                           <span className={`text-xs font-mono font-bold ${textClass}`}>{section.number}</span>
-                          <span className="text-[#e8e8f0] font-semibold text-sm">{section.titleFr}</span>
+                          <span className="text-[#e8e8f0] font-semibold text-sm">{showFr ? section.titleFr : section.title}</span>
                         </div>
-                        <span className="text-[#555570] text-xs">{section.title}</span>
+                        <span className="text-[#555570] text-xs">{showFr ? section.title : section.titleFr}</span>
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="text-[#555570] text-xs">{section.rules.length} règles</span>
+                      <span className="text-[#555570] text-xs">{section.rules.length} {showFr ? "règles" : "rules"}</span>
                       <span className="text-[#555570]">→</span>
                     </div>
                   </div>

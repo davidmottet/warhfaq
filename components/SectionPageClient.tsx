@@ -4,6 +4,7 @@ import Link from "next/link"
 import { useState } from "react"
 import { getSectionById, RULES_SECTIONS } from "@/lib/rules-data"
 import { notFound } from "next/navigation"
+import { useLanguage } from "@/contexts/LanguageContext"
 
 const SECTION_COLORS: Record<string, { border: string; text: string; bg: string }> = {
   blue:    { border: "border-blue-500/40",    text: "text-blue-400",    bg: "bg-blue-500/10" },
@@ -28,7 +29,7 @@ const SECTION_COLORS: Record<string, { border: string; text: string; bg: string 
 
 export default function SectionPageClient({ sectionId }: { sectionId: string }) {
   const section = getSectionById(sectionId)
-  const [showFr, setShowFr] = useState(true)
+  const { showFr } = useLanguage()
   const [expanded, setExpanded] = useState<string | null>(null)
 
   if (!section) notFound()
@@ -42,9 +43,9 @@ export default function SectionPageClient({ sectionId }: { sectionId: string }) 
   return (
     <div className="max-w-2xl mx-auto px-4 py-6">
       <div className="flex items-center gap-2 text-xs text-[#555570] mb-4">
-        <Link href="/rules" className="hover:text-[#c9a227] transition-colors">Règles</Link>
+        <Link href="/rules" className="hover:text-[#c9a227] transition-colors">{showFr ? "Règles" : "Rules"}</Link>
         <span>/</span>
-        <span className={colors.text}>{section.titleFr}</span>
+        <span className={colors.text}>{showFr ? section.titleFr : section.title}</span>
       </div>
 
       <div className={`border rounded-lg p-4 mb-5 ${colors.border} ${colors.bg}`}>
@@ -56,15 +57,9 @@ export default function SectionPageClient({ sectionId }: { sectionId: string }) 
                 <span className={`font-mono text-sm font-bold ${colors.text}`}>{section.number}</span>
                 <h1 className="text-[#e8e8f0] font-bold text-lg">{showFr ? section.titleFr : section.title}</h1>
               </div>
-              <p className="text-[#555570] text-xs">{showFr ? section.title : section.titleFr} · {section.categoryFr}</p>
+              <p className="text-[#555570] text-xs">{showFr ? section.title : section.titleFr} · {showFr ? section.categoryFr : section.category}</p>
             </div>
           </div>
-          <button
-            onClick={() => setShowFr(!showFr)}
-            className="px-2 py-1 rounded border border-[#2a2a3a] text-[#8888aa] text-xs hover:border-[#c9a227]/50 hover:text-[#c9a227] transition-all"
-          >
-            {showFr ? "FR" : "EN"}
-          </button>
         </div>
       </div>
 
@@ -130,8 +125,8 @@ export default function SectionPageClient({ sectionId }: { sectionId: string }) 
             href={`/rules/${prevSection.id}`}
             className="flex-1 p-3 bg-[#161620] border border-[#2a2a3a] rounded-lg hover:border-[#c9a227]/40 transition-all text-center"
           >
-            <div className="text-[#555570] text-xs mb-1">← Précédent</div>
-            <div className="text-[#e8e8f0] text-sm font-semibold">{prevSection.icon} {prevSection.titleFr}</div>
+            <div className="text-[#555570] text-xs mb-1">{showFr ? "← Précédent" : "← Previous"}</div>
+            <div className="text-[#e8e8f0] text-sm font-semibold">{prevSection.icon} {showFr ? prevSection.titleFr : prevSection.title}</div>
           </Link>
         ) : <div className="flex-1" />}
         {nextSection ? (
@@ -139,8 +134,8 @@ export default function SectionPageClient({ sectionId }: { sectionId: string }) 
             href={`/rules/${nextSection.id}`}
             className="flex-1 p-3 bg-[#161620] border border-[#2a2a3a] rounded-lg hover:border-[#c9a227]/40 transition-all text-center"
           >
-            <div className="text-[#555570] text-xs mb-1">Suivant →</div>
-            <div className="text-[#e8e8f0] text-sm font-semibold">{nextSection.icon} {nextSection.titleFr}</div>
+            <div className="text-[#555570] text-xs mb-1">{showFr ? "Suivant →" : "Next →"}</div>
+            <div className="text-[#e8e8f0] text-sm font-semibold">{nextSection.icon} {showFr ? nextSection.titleFr : nextSection.title}</div>
           </Link>
         ) : <div className="flex-1" />}
       </div>

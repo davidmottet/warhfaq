@@ -2,17 +2,19 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import { useLanguage } from "@/contexts/LanguageContext"
 
 const links = [
-  { href: "/", label: "Accueil", labelEn: "Home", icon: "⚔️" },
-  { href: "/game", label: "Partie", labelEn: "Game", icon: "🎮" },
-  { href: "/rules", label: "Règles", labelEn: "Rules", icon: "📖" },
-  { href: "/reference", label: "Référence", labelEn: "Ref", icon: "📋" },
-  { href: "/stratagems", label: "Stratagèmes", labelEn: "Strats", icon: "📜" },
+  { href: "/", label: "Accueil", labelEn: "Home", labelMobile: "Accueil", labelMobileEn: "Home", icon: "⚔️" },
+  { href: "/game", label: "Partie", labelEn: "Game", labelMobile: "Partie", labelMobileEn: "Game", icon: "🎮" },
+  { href: "/rules", label: "Règles", labelEn: "Rules", labelMobile: "Règles", labelMobileEn: "Rules", icon: "📖" },
+  { href: "/reference", label: "Référence", labelEn: "Reference", labelMobile: "Réf.", labelMobileEn: "Ref.", icon: "📋" },
+  { href: "/stratagems", label: "Stratagèmes", labelEn: "Stratagems", labelMobile: "Strats", labelMobileEn: "Strats", icon: "📜" },
 ]
 
 export default function NavBar() {
   const pathname = usePathname()
+  const { showFr, toggle } = useLanguage()
 
   return (
     <>
@@ -35,11 +37,33 @@ export default function NavBar() {
               }`}
             >
               <span className="mr-1">{link.icon}</span>
-              {link.label}
+              {showFr ? link.label : link.labelEn}
             </Link>
           ))}
+          <button
+            onClick={toggle}
+            className="ml-3 px-3 py-1.5 rounded border border-[#2a2a3a] text-xs font-mono font-bold transition-all hover:border-[#c9a227]/50 hover:text-[#c9a227] text-[#8888aa]"
+            title={showFr ? "Switch to English" : "Passer en français"}
+          >
+            {showFr ? "FR" : "EN"}
+          </button>
         </nav>
       </header>
+
+      {/* Mobile top bar */}
+      <div className="md:hidden flex items-center justify-between px-4 py-2.5 border-b border-[#2a2a3a] bg-[#0d0d15] sticky top-0 z-50">
+        <Link href="/" className="flex items-center gap-1.5">
+          <span>☠️</span>
+          <span className="text-[#c9a227] font-bold tracking-widest uppercase text-sm">WarhFAQ</span>
+        </Link>
+        <button
+          onClick={toggle}
+          className="px-3 py-1.5 rounded border border-[#2a2a3a] text-xs font-mono font-bold transition-all hover:border-[#c9a227]/50 hover:text-[#c9a227] text-[#8888aa]"
+          title={showFr ? "Switch to English" : "Passer en français"}
+        >
+          {showFr ? "FR" : "EN"}
+        </button>
+      </div>
 
       {/* Mobile bottom nav */}
       <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 border-t border-[#2a2a3a] bg-[#0d0d15]">
@@ -55,7 +79,7 @@ export default function NavBar() {
               }`}
             >
               <span className="text-lg">{link.icon}</span>
-              <span className="text-[10px] font-medium truncate">{link.labelEn}</span>
+              <span className="text-[10px] font-medium truncate">{showFr ? link.labelMobile : link.labelMobileEn}</span>
             </Link>
           ))}
         </div>

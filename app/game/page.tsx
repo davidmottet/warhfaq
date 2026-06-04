@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { GAME_PHASES } from "@/lib/rules-data"
+import { useLanguage } from "@/contexts/LanguageContext"
 
 const PHASE_COLORS: Record<string, string> = {
   amber: "border-amber-500/50 bg-amber-500/10 text-amber-400",
@@ -39,7 +40,7 @@ export default function GamePage() {
   const [activePhase, setActivePhase] = useState(0)
   const [activeStep, setActiveStep] = useState(0)
   const [battleRound, setBattleRound] = useState(1)
-  const [showFr, setShowFr] = useState(true)
+  const { showFr } = useLanguage()
 
   const phase = GAME_PHASES[activePhase]
   const step = phase.steps[activeStep]
@@ -79,16 +80,10 @@ export default function GamePage() {
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-xl font-bold text-[#c9a227]">🎮 Guide de Partie</h1>
-          <p className="text-[#555570] text-xs">Tour de Bataille {battleRound}/5</p>
+          <h1 className="text-xl font-bold text-[#c9a227]">🎮 {showFr ? "Guide de Partie" : "Game Guide"}</h1>
+          <p className="text-[#555570] text-xs">{showFr ? "Tour de Bataille" : "Battle Round"} {battleRound}/5</p>
         </div>
         <div className="flex items-center gap-2">
-          <button
-            onClick={() => setShowFr(!showFr)}
-            className="px-3 py-1.5 rounded text-xs border border-[#2a2a3a] text-[#8888aa] hover:border-[#c9a227]/50 hover:text-[#c9a227] transition-all"
-          >
-            {showFr ? "FR" : "EN"}
-          </button>
           <div className="flex gap-1">
             {[1,2,3,4,5].map(r => (
               <button
@@ -160,7 +155,7 @@ export default function GamePage() {
 
         <div className="mb-1 flex items-center gap-2">
           <span className={`text-xs font-mono ${PHASE_TEXT[phase.color]}`}>
-            Étape {activeStep + 1}/{phase.steps.length}
+            {showFr ? "Étape" : "Step"} {activeStep + 1}/{phase.steps.length}
           </span>
         </div>
 
@@ -179,22 +174,22 @@ export default function GamePage() {
           disabled={activePhase === 0 && activeStep === 0}
           className="flex-1 py-2.5 rounded-lg border border-[#2a2a3a] text-[#8888aa] text-sm disabled:opacity-30 hover:bg-[#1e1e2c] hover:text-[#e8e8f0] transition-all"
         >
-          ← Précédent
+          {showFr ? "← Précédent" : "← Previous"}
         </button>
         <button
           onClick={nextStep}
           className={`flex-2 flex-1 py-2.5 rounded-lg border text-sm font-semibold transition-all ${PHASE_BTN[phase.color]}`}
         >
           {activePhase === GAME_PHASES.length - 1 && activeStep === phase.steps.length - 1
-            ? battleRound < 5 ? `Tour ${battleRound + 1} →` : "Fin de partie !"
-            : "Suivant →"}
+            ? battleRound < 5 ? `${showFr ? "Tour" : "Round"} ${battleRound + 1} →` : (showFr ? "Fin de partie !" : "Game Over!")
+            : showFr ? "Suivant →" : "Next →"}
         </button>
       </div>
 
       {/* Global progress */}
       <div className="mt-4">
         <div className="flex justify-between text-xs text-[#555570] mb-1">
-          <span>Progression du tour</span>
+          <span>{showFr ? "Progression du tour" : "Turn Progress"}</span>
           <span>{currentGlobalStep}/{totalSteps}</span>
         </div>
         <div className="h-1 bg-[#2a2a3a] rounded-full overflow-hidden">
@@ -207,11 +202,11 @@ export default function GamePage() {
 
       {/* Quick reminder */}
       <div className="mt-6 p-3 bg-[#111118] border border-[#2a2a3a] rounded-lg">
-        <p className="text-[#555570] text-xs uppercase tracking-widest mb-2">📌 Rappel de Partie</p>
+        <p className="text-[#555570] text-xs uppercase tracking-widest mb-2">📌 {showFr ? "Rappel de Partie" : "Game Reminder"}</p>
         <div className="grid grid-cols-3 gap-2 text-center">
           <div className="bg-[#161620] rounded p-2">
             <div className="text-[#c9a227] font-bold text-lg">{battleRound}/5</div>
-            <div className="text-[#555570] text-xs">Tours</div>
+            <div className="text-[#555570] text-xs">{showFr ? "Tours" : "Rounds"}</div>
           </div>
           <div className="bg-[#161620] rounded p-2">
             <div className="text-[#c9a227] font-bold text-lg">{activePhase + 1}/5</div>
@@ -219,7 +214,7 @@ export default function GamePage() {
           </div>
           <div className="bg-[#161620] rounded p-2">
             <div className="text-[#c9a227] font-bold text-lg">+1</div>
-            <div className="text-[#555570] text-xs">PC/tour</div>
+            <div className="text-[#555570] text-xs">{showFr ? "PC/tour" : "CP/round"}</div>
           </div>
         </div>
       </div>
